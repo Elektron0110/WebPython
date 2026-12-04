@@ -88,7 +88,7 @@ def auth_ok():
 
 # --- Привязка аккаунта ---
 
-@app.route("/authorize", methods=["GET", "POST"])
+@app.route("/Ums/authorize", methods=["GET", "POST"])
 def authorize():
     if request.method == "POST":
         state = request.form.get("state", "")
@@ -102,7 +102,7 @@ def authorize():
     return "<h3>Привязка метеостанции выполнена</h3>", 200
 
 
-@app.route("/token", methods=["POST"])
+@app.route("/Ums/token", methods=["POST"])
 def token():
     return jsonify({"access_token": MY_TOKEN, "token_type": "bearer",
                     "expires_in": 315360000, "refresh_token": "not-needed"})
