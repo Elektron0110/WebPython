@@ -372,6 +372,57 @@ def exhindex(days: int):
                            name=current_app.config['name'])
 
 
+
+@app.route('/Ums/pressure/for/<days>')
+def express(days: int):
+    days = int(days)
+    if days not in [3, 5, 7, 10, 15]:
+        return '<script>alert("Хитро")</script><meta http-equiv="refresh" content="0; URL=/Ums" />'
+    weather: dict[str, list] = dict(topic=[], time=[], value=[])
+    for date in [f for f in os.listdir('graph') if len(f) == 10][-days:]:
+        datae: dict[str, dict[str, str]] = json.loads(
+            open(f'graph/{date}', 'r').read())
+        for time in datae:
+            for data in datae[time]:
+                if 'P' in data:
+                    weather['topic'].append(data)
+                    weather['time'].append(
+                        dt.strptime(time, '%Y.%m.%d %H:%M:%S'))
+                    weather['value'].append(
+                        float(datae[time][data]) / (400 / 3))
+    df = pd.DataFrame(weather)
+    df['value'] = df.groupby('topic')['value'].transform(
+        lambda x: x.rolling(window=10, min_periods=1).mean())
+    fig = px.line(df, 'time', 'value', color="topic", markers=True)
+    graph_html = fig.to_html(full_html=False)
+    return render_template('graph.html', graph=graph_html,
+                            name=current_app.config['name'])
+
+
+@app.route('/Ums/pressure/hard/for/<days>')
+def exhpress(days: int):
+    days = int(days)
+    if days not in [3, 5, 7, 10, 15]:
+        return '<script>alert("Хитро")</script><meta http-equiv="refresh" content="0; URL=/Ums" />'
+    weather: dict[str, list] = dict(topic=[], time=[], value=[])
+    for date in [f for f in os.listdir('graph') if len(f) == 10][-days:]:
+        datae: dict[str, dict[str, str]] = json.loads(
+            open(f'graph/{date}', 'r').read())
+        for time in datae:
+            for data in datae[time]:
+                if 'P' in data:
+                    weather['topic'].append(data)
+                    weather['time'].append(
+                        dt.strptime(time, '%Y.%m.%d %H:%M:%S'))
+                    weather['value'].append(
+                        float(datae[time][data]) / (400 / 3))
+    df = pd.DataFrame(weather)
+    fig = px.line(df, 'time', 'value', color="topic", markers=True)
+    graph_html = fig.to_html(full_html=False)
+    return render_template('graph.html', graph=graph_html,
+                            name=current_app.config['name'])
+
+
 @app.route('/sun')
 def sun():
     date = request.args.get('date')
