@@ -15,7 +15,7 @@ def max():
         requests.get('https://ya.ru')
         return maxx()
     except:
-        return max()
+        return maxxoof()
 
 
 @app.route('/max/all')
