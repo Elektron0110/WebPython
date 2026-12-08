@@ -13,6 +13,7 @@ import io
 import os
 
 app = Blueprint("new_broker", __name__)   # регистрировать БЕЗ url_prefix, иначе пути задвоятся
+dayses = [3, 5, 7, 10, 15, 20, 30]
 
 MY_TOKEN = os.environ.get("UMS_TOKEN", "s3cr3t-token")
 
@@ -201,7 +202,7 @@ def index():
             lambda x: x.rolling(window=10, min_periods=1).mean())
         fig = px.line(df, 'time', 'value', color="topic", markers=True)
         graph_html = fig.to_html(full_html=False)
-        return render_template('graph.html', graph=graph_html,
+        return render_template('graph.html', graph=graph_html, dayses=dayses,
                                name=current_app.config['name'],
                                dt_0=dt_0, dt_1=dt_1)
     else:
@@ -236,7 +237,7 @@ def hindex():
         df = pd.DataFrame(weather)
         fig = px.line(df, 'time', 'value', color="topic", markers=True)
         graph_html = fig.to_html(full_html=False)
-        return render_template('graph.html', graph=graph_html,
+        return render_template('graph.html', graph=graph_html, dayses=dayses,
                                name=current_app.config['name'],
                                dt_0=dt_0, dt_1=dt_1)
     else:
@@ -274,7 +275,7 @@ def press():
             lambda x: x.rolling(window=10, min_periods=1).mean())
         fig = px.line(df, 'time', 'value', color="topic", markers=True)
         graph_html = fig.to_html(full_html=False)
-        return render_template('graph.html', graph=graph_html,
+        return render_template('graph.html', graph=graph_html, dayses=dayses,
                                name=current_app.config['name'],
                                dt_0=dt_0, dt_1=dt_1)
     else:
@@ -310,7 +311,7 @@ def hpress():
         df = pd.DataFrame(weather)
         fig = px.line(df, 'time', 'value', color="topic", markers=True)
         graph_html = fig.to_html(full_html=False)
-        return render_template('graph.html', graph=graph_html,
+        return render_template('graph.html', graph=graph_html, dayses=dayses,
                                name=current_app.config['name'],
                                dt_0=dt_0, dt_1=dt_1)
     else:
@@ -325,7 +326,7 @@ def hpress():
 @app.route('/Ums/for/<days>')
 def exindex(days):
     days = int(days)
-    if days not in [3, 5, 7, 10, 15]:
+    if days not in dayses:
         return '<script>alert("Хитро")</script><meta http-equiv="refresh" content="0; URL=/Ums" />'
     weather: dict[str, list] = dict(topic=[], time=[], value=[])
     for date in [f for f in os.listdir('graph') if len(f) == 10][-days:]:
@@ -344,14 +345,14 @@ def exindex(days):
         lambda x: x.rolling(window=10, min_periods=1).mean())
     fig = px.line(df, 'time', 'value', color="topic", markers=True)
     graph_html = fig.to_html(full_html=False)
-    return render_template('graph.html', graph=graph_html,
+    return render_template('graph.html', graph=graph_html, dayses=dayses,
                            name=current_app.config['name'])
 
 
 @app.route('/Ums/hard/for/<days>')
 def exhindex(days: int):
     days = int(days)
-    if days not in [3, 5, 7, 10, 15]:
+    if days not in dayses:
         return '<script>alert("Хитро")</script><meta http-equiv="refresh" content="0; URL=/Ums" />'
     weather: dict[str, list] = dict(topic=[], time=[], value=[])
     for date in [f for f in os.listdir('graph') if len(f) == 10][-days:]:
@@ -368,7 +369,7 @@ def exhindex(days: int):
     df = pd.DataFrame(weather)
     fig = px.line(df, 'time', 'value', color="topic", markers=True)
     graph_html = fig.to_html(full_html=False)
-    return render_template('graph.html', graph=graph_html,
+    return render_template('graph.html', graph=graph_html, dayses=dayses,
                            name=current_app.config['name'])
 
 
@@ -376,7 +377,7 @@ def exhindex(days: int):
 @app.route('/Ums/pressure/for/<days>')
 def express(days: int):
     days = int(days)
-    if days not in [3, 5, 7, 10, 15]:
+    if days not in dayses:
         return '<script>alert("Хитро")</script><meta http-equiv="refresh" content="0; URL=/Ums" />'
     weather: dict[str, list] = dict(topic=[], time=[], value=[])
     for date in [f for f in os.listdir('graph') if len(f) == 10][-days:]:
@@ -395,14 +396,14 @@ def express(days: int):
         lambda x: x.rolling(window=10, min_periods=1).mean())
     fig = px.line(df, 'time', 'value', color="topic", markers=True)
     graph_html = fig.to_html(full_html=False)
-    return render_template('graph.html', graph=graph_html,
+    return render_template('graph.html', graph=graph_html, dayses=dayses,
                             name=current_app.config['name'])
 
 
 @app.route('/Ums/pressure/hard/for/<days>')
 def exhpress(days: int):
     days = int(days)
-    if days not in [3, 5, 7, 10, 15]:
+    if days not in dayses:
         return '<script>alert("Хитро")</script><meta http-equiv="refresh" content="0; URL=/Ums" />'
     weather: dict[str, list] = dict(topic=[], time=[], value=[])
     for date in [f for f in os.listdir('graph') if len(f) == 10][-days:]:
@@ -419,7 +420,7 @@ def exhpress(days: int):
     df = pd.DataFrame(weather)
     fig = px.line(df, 'time', 'value', color="topic", markers=True)
     graph_html = fig.to_html(full_html=False)
-    return render_template('graph.html', graph=graph_html,
+    return render_template('graph.html', graph=graph_html, dayses=dayses,
                             name=current_app.config['name'])
 
 
