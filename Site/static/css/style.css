@@ -42,62 +42,113 @@ body {
 
 /* ===== Снегопад: снежинки падают от нижней кромки шапки ===== */
 .snow-layer {
-position: fixed;
-top: var(--header-height, 100px); /* старт сразу под шапкой (JS уточняет реальную высоту) */
-left: 0;
-right: 0;
-bottom: 0;
-pointer-events: none;             /* не мешаем кликам по странице */
-overflow: hidden;
-z-index: 999;
+	position: fixed;
+	top: var(--header-height, 100px); /* старт сразу под шапкой (JS уточняет реальную высоту) */
+	left: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;            /* не мешаем кликам по странице */
+	overflow: hidden;
+	z-index: 999;
 }
+/* Внешний контейнер: отвечает за падение (translateY) */
 .snowflake {
 	position: absolute;
 	top: 0;
 	left: 0; /* горизонталь задаётся inline: style.left = случайный % */
 	will-change: transform;
 	user-select: none;
-}
-.snowflake > span {
-display: block;
-width: 100%;
-height: 100%;
-color: #ffffff;                   /* снег явно белый — виден при любой теме */
-line-height: 1;
-text-align: center;
-text-shadow: 0 0 2px rgba(30, 58, 95, 0.9),   /* тёмная обводка — видно на светлом фоне */
-             0 0 6px rgba(255, 255, 255, 0.9);/* свечение — видно на тёмном фоне */
-animation-name: snow-spin;
-animation-timing-function: linear;
-animation-iteration-count: infinite;
-}
-@keyframes snow-spin {
-from { transform: rotate(0deg); }
-to   { transform: rotate(360deg); }
-}
-.snowflake {
 	animation-name: snow-fall;
 	animation-timing-function: linear;
 	animation-iteration-count: infinite;
 }
+/* Средний контейнер: отвечает за боковой снос (покачивание) */
+.snow-sway {
+	width: 100%;
+	height: 100%;
+	animation-timing-function: ease-in-out;
+	animation-iteration-count: infinite;
+}
+.snow-sway-a {
+	animation-name: snow-sway-a;
+}
+.snow-sway-b {
+	animation-name: snow-sway-b;
+}
+/* Сама снежинка — SVG, медленно вращается */
+.snow-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	color: #ffffff;                  /* снег явно белый — виден при любой теме */
+	filter: drop-shadow(0 0 2px rgba(30, 58, 95, 0.9))   /* тёмная обводка — видно на светлом фоне */
+	        drop-shadow(0 0 6px rgba(255, 255, 255, 0.6)); /* свечение — видно на тёмном фоне */
+	animation-name: snow-spin;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+}
+/* Ключевые кадры без var() и calc от переменных —
+   работает и в старом WebKit (iPadOS до 16, старые Android WebView) */
 @keyframes snow-fall {
 	0% {
-		transform: translateY(-30px);
+		transform: translateY(-40px);
 		opacity: 0;
 	}
 	10% { opacity: 1; }
 	90% { opacity: 1; }
 	100% {
-		transform: translate(var(--drift, 0px), calc(var(--fall, 100vh) + 30px));
+		transform: translateY(calc(100vh + 60px)); /* слой начинается под шапкой, поэтому 100vh с запасом доходит до низа */
 		opacity: 0;
 	}
 }
-/* Уважение к пользователям, отключившим анимации */
-@media (prefers-reduced-motion: reduce) {
-.snowflake {
-display: none;
+@keyframes snow-sway-a {
+	0%   { transform: translateX(-24px); }
+	50%  { transform: translateX(24px); }
+	100% { transform: translateX(-24px); }
 }
+@keyframes snow-sway-b {
+	0%   { transform: translateX(24px); }
+	50%  { transform: translateX(-24px); }
+	100% { transform: translateX(24px); }
 }
+@keyframes snow-spin {
+	from { transform: rotate(0deg); }
+	to   { transform: rotate(360deg); }
+}
+/* Блок @media (prefers-reduced-motion) убран:
+   анимация включена всегда, отключается вручную кнопкой .snow-toggle */
+
+/* Кнопка включения/выключения снега */
+.snow-toggle {
+	position: fixed;
+	right: 12px;
+	bottom: 12px;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	border: none;
+	background-color: rgba(30, 58, 95, 0.75);
+	color: #ffffff;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+	z-index: 1002;
+	opacity: 0.85;
+	transition: opacity 0.2s;
+}
+.snow-toggle:hover {
+	opacity: 1;
+}
+.snow-toggle.snow-off {
+	opacity: 0.4;
+}
+/* Иконка на кнопке — та же SVG-снежинка, но не вращается */
+.snow-toggle .snow-svg {
+	width: 26px;
+	height: 26px;
+	animation: none;
+}
+
 .navbar {
 	background-color: var(--nav);
 	color: var(--nav-text);
