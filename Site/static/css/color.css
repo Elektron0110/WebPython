@@ -1,19 +1,32 @@
+/* ===== Зимняя тема сайта (winter theme) ===== */
 :root {
-	--bg: gray;
-	--nav: rgb(140, 140, 140);
-	--nav-text: rgb(195, 195, 195);
-	--nav-button-pressed: rgb(215, 215, 215);
-	--nav-button-pressed-text: rgb(120, 120, 120);
-	--nav-button-pressed-border: rgb(240, 240, 240);
-	--menu: rgb(100, 190, 100);
+	/* Основные цвета зимней палитры */
+	--bg: #dfe9f3;                          /* морозный светло-голубой фон страницы */
+	--nav: #1e3a5f;                         /* тёмно-синее зимнее небо (шапка) */
+	--nav-text: #e8f1fa;                    /* светлый текст в шапке */
+	--nav-button-pressed: #bfe0ff;          /* фон нажатой кнопки меню */
+	--nav-button-pressed-text: #1e3a5f;     /* текст нажатой кнопки */
+	--nav-button-pressed-border: #e8f1fa;   /* рамка нажатой кнопки */
+	--menu: #2f6fad;                        /* синее выпадающее меню */
+	--menu-text: #eaf4fd;                   /* текст ссылок в меню */
+	--accent: #7fc4f2;                      /* ледяной акцент */
+	--snow: #ffffff;                        /* цвет снежинок */
+
+	/* Служебные переменные для анимации снегопада */
+	--snow-duration: 12s;                   /* базовая длительность падения */
+	--header-height: 100px;                 /* высота шапки (от неё стартуют снежинки) */
 }
 
+/* Страницы форм — чуть более «стальной» вариант зимней темы */
 [page="form"] {
-	--bg: lightsteelblue;
-	--nav: rgb(140, 140, 255);
-	--nav-text: rgb(240, 240, 240);
-	--nav-button-pressed: rgb(215, 215, 215);
-	--nav-button-pressed-text: rgb(240, 240, 240);
-	--nav-button-pressed-border: rgb(240, 240, 240);
-	--menu: rgb(100, 190, 100);
+	--bg: #c9d9ea;
+	--nav: #274b73;
+	--nav-text: #f0f6fc;
+	--nav-button-pressed: #bfe0ff;
+	--nav-button-pressed-text: #274b73;
+	--nav-button-pressed-border: #f0f6fc;
+	--menu: #3a7ab8;
+	--menu-text: #eaf4fd;
+	--accent: #8fd0ff;
+	--snow: #ffffff;
 }
