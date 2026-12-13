@@ -42,51 +42,61 @@ body {
 
 /* ===== Снегопад: снежинки падают от нижней кромки шапки ===== */
 .snow-layer {
-	position: fixed;
-	top: var(--header-height, 100px); /* старт сразу под шапкой */
-	left: 0;
-	right: 0;
-	bottom: 0;
-	pointer-events: none;             /* не мешаем кликам по странице */
-	overflow: hidden;
-	z-index: 999;
+position: fixed;
+top: var(--header-height, 100px); /* старт сразу под шапкой (JS уточняет реальную высоту) */
+left: 0;
+right: 0;
+bottom: 0;
+pointer-events: none;             /* не мешаем кликам по странице */
+overflow: hidden;
+z-index: 999;
 }
 .snowflake {
 	position: absolute;
-	top: -0.2em;
-	color: var(--snow);
+	top: 0;
+	left: 0; /* горизонталь задаётся inline: style.left = случайный % */
+	will-change: transform;
 	user-select: none;
-	text-shadow: 0 0 4px rgba(160, 210, 255, 0.7);
-	animation-name: snowfall;
+}
+.snowflake > span {
+display: block;
+width: 100%;
+height: 100%;
+color: #ffffff;                   /* снег явно белый — виден при любой теме */
+line-height: 1;
+text-align: center;
+text-shadow: 0 0 2px rgba(30, 58, 95, 0.9),   /* тёмная обводка — видно на светлом фоне */
+             0 0 6px rgba(255, 255, 255, 0.9);/* свечение — видно на тёмном фоне */
+animation-name: snow-spin;
+animation-timing-function: linear;
+animation-iteration-count: infinite;
+}
+@keyframes snow-spin {
+from { transform: rotate(0deg); }
+to   { transform: rotate(360deg); }
+}
+.snowflake {
+	animation-name: snow-fall;
 	animation-timing-function: linear;
 	animation-iteration-count: infinite;
-	will-change: transform;
 }
-@keyframes snowfall {
+@keyframes snow-fall {
 	0% {
-		transform: translate3d(0, -10px, 0) rotate(0deg);
+		transform: translateY(-30px);
 		opacity: 0;
 	}
-	10% {
-		opacity: 1;
-	}
-	50% {
-		transform: translate3d(var(--drift, 30px), 50vh, 0) rotate(180deg);
-	}
-	90% {
-		opacity: 1;
-	}
+	10% { opacity: 1; }
+	90% { opacity: 1; }
 	100% {
-		transform: translate3d(calc(var(--drift, 30px) * -1), 100vh, 0) rotate(360deg);
+		transform: translate(var(--drift, 0px), calc(var(--fall, 100vh) + 30px));
 		opacity: 0;
 	}
 }
 /* Уважение к пользователям, отключившим анимации */
 @media (prefers-reduced-motion: reduce) {
-	.snowflake {
-		animation: none;
-		display: none;
-	}
+.snowflake {
+display: none;
+}
 }
 .navbar {
 	background-color: var(--nav);
