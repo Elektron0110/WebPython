@@ -12,8 +12,6 @@ body {
 	left: 0;
 	right: 0;
 	top: 100px;
-	/* На маленьких экранах меню может не помещаться целиком —
-	   включаем вертикальную прокрутку, чтобы были видны нижние ссылки */
 	max-height: calc(100vh - 100px);
 	overflow-y: auto;
 	-webkit-overflow-scrolling: touch;
@@ -28,7 +26,7 @@ body {
 .menu a {
 	color: var(--menu-text);
 }
-/* Тонкий полупрозрачный скроллбар в стиле зимней темы */
+
 .menu::-webkit-scrollbar {
 	width: 8px;
 }
@@ -40,29 +38,28 @@ body {
 	background-color: transparent;
 }
 
-/* ===== Снегопад: снежинки падают от нижней кромки шапки ===== */
 .snow-layer {
 	position: fixed;
-	top: var(--header-height, 100px); /* старт сразу под шапкой (JS уточняет реальную высоту) */
+	top: var(--header-height, 100px);
 	left: 0;
 	right: 0;
 	bottom: 0;
-	pointer-events: none;            /* не мешаем кликам по странице */
+	pointer-events: none;
 	overflow: hidden;
 	z-index: 999;
 }
-/* Внешний контейнер: отвечает за падение (translateY) */
+
 .snowflake {
 	position: absolute;
 	top: 0;
-	left: 0; /* горизонталь задаётся inline: style.left = случайный % */
+	left: 0;
 	will-change: transform;
 	user-select: none;
 	animation-name: snow-fall;
 	animation-timing-function: linear;
 	animation-iteration-count: infinite;
 }
-/* Средний контейнер: отвечает за боковой снос (покачивание) */
+
 .snow-sway {
 	width: 100%;
 	height: 100%;
@@ -75,20 +72,19 @@ body {
 .snow-sway-b {
 	animation-name: snow-sway-b;
 }
-/* Сама снежинка — SVG, медленно вращается */
+
 .snow-svg {
 	display: block;
 	width: 100%;
 	height: 100%;
-	color: #ffffff;                  /* снег явно белый — виден при любой теме */
-	filter: drop-shadow(0 0 2px rgba(30, 58, 95, 0.9))   /* тёмная обводка — видно на светлом фоне */
-	        drop-shadow(0 0 6px rgba(255, 255, 255, 0.6)); /* свечение — видно на тёмном фоне */
+	color: #ffffff;
+	filter: drop-shadow(0 0 2px rgba(30, 58, 95, 0.9))
+	        drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
 	animation-name: snow-spin;
 	animation-timing-function: linear;
 	animation-iteration-count: infinite;
 }
-/* Ключевые кадры без var() и calc от переменных —
-   работает и в старом WebKit (iPadOS до 16, старые Android WebView) */
+
 @keyframes snow-fall {
 	0% {
 		transform: translateY(-40px);
@@ -97,7 +93,7 @@ body {
 	10% { opacity: 1; }
 	90% { opacity: 1; }
 	100% {
-		transform: translateY(calc(100vh + 60px)); /* слой начинается под шапкой, поэтому 100vh с запасом доходит до низа */
+		transform: translateY(calc(100vh + 60px));
 		opacity: 0;
 	}
 }
@@ -115,10 +111,7 @@ body {
 	from { transform: rotate(0deg); }
 	to   { transform: rotate(360deg); }
 }
-/* Блок @media (prefers-reduced-motion) убран:
-   анимация включена всегда, отключается вручную кнопкой .snow-toggle */
 
-/* Кнопка включения/выключения снега */
 .snow-toggle {
 	position: fixed;
 	right: 12px;
@@ -142,7 +135,7 @@ body {
 .snow-toggle.snow-off {
 	opacity: 0.4;
 }
-/* Иконка на кнопке — та же SVG-снежинка, но не вращается */
+
 .snow-toggle .snow-svg {
 	width: 26px;
 	height: 26px;

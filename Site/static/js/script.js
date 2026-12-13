@@ -25,7 +25,6 @@ function see_user (menu_button, menu) {
         }
 }
 
-// ===== Снегопад: снежинки падают от нижней кромки шапки =====
 var SVG_NS = 'http://www.w3.org/2000/svg';
 var SNOW_STORAGE_KEY = 'snowEnabled';
 var SNOW_DENSITY = 25; // N ~ 1/D
@@ -34,14 +33,12 @@ var SNOW_MIN = 20;
 var snowLayer = null;
 var snowEnabled = true;
 
-// Проверка matchMedia убрана: снег включён безусловно,
-// отключение — только вручную кнопкой (выбор сохраняется в localStorage).
 function snow_restore_pref () {
         try {
                 var saved = localStorage.getItem(SNOW_STORAGE_KEY);
                 snowEnabled = (saved === null) ? true : (saved === '1');
         } catch (e) {
-                snowEnabled = true; // нет доступа к localStorage — снег просто включён
+                snowEnabled = true;
         }
 }
 
@@ -98,7 +95,7 @@ function snowflake_svg_element () {
 }
 
 function build_layer () {
-        if (snowLayer) return; // уже создано
+        if (snowLayer) return;
         snowLayer = document.createElement('div');
         snowLayer.className = 'snow-layer';
         document.body.appendChild(snowLayer);
@@ -168,12 +165,8 @@ function snow_add_flake (layer) {
         flake.style.left = x + '%';
         flake.style.width = size.toFixed(1) + 'px';
         flake.style.height = size.toFixed(1) + 'px';
-        // полупрозрачность задаём на .snow-sway: ключевые кадры snow-fall
-        // управляют opacity самого .snowflake и перезаписали бы inline-значение
         sway.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
 
-        // отрицательная задержка — снежинка сразу оказывается «в середине полёта»,
-        // поэтому снег идёт с первой секунды загрузки страницы
         flake.style.animationDuration = duration;
         flake.style.animationDelay = '-' + (Math.random() * parseFloat(duration)).toFixed(2) + 's';
         sway.style.animationDuration = swayDur;
@@ -194,7 +187,6 @@ function snow_start () {
         var top = header ? header.offsetHeight : 100;
         snowLayer.style.top = top + 'px';
 
-        // пересоздать снежинки (например, после изменения размера окна)
         while (snowLayer.firstChild) snowLayer.removeChild(snowLayer.firstChild);
 
         var count = Math.min(SNOW_MAX, Math.max(SNOW_MIN, Math.floor(window.innerWidth / SNOW_DENSITY)));

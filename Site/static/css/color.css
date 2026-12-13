@@ -1,23 +1,18 @@
-/* ===== Зимняя тема сайта (winter theme) ===== */
 :root {
-	/* Основные цвета зимней палитры */
-	--bg: #dfe9f3;                          /* морозный светло-голубой фон страницы */
-	--nav: #1e3a5f;                         /* тёмно-синее зимнее небо (шапка) */
-	--nav-text: #e8f1fa;                    /* светлый текст в шапке */
-	--nav-button-pressed: #bfe0ff;          /* фон нажатой кнопки меню */
-	--nav-button-pressed-text: #1e3a5f;     /* текст нажатой кнопки */
-	--nav-button-pressed-border: #e8f1fa;   /* рамка нажатой кнопки */
-	--menu: #2f6fad;                        /* синее выпадающее меню */
-	--menu-text: #eaf4fd;                   /* текст ссылок в меню */
-	--accent: #7fc4f2;                      /* ледяной акцент */
-	--snow: #00a2ff;                        /* акцентный цвет (снег сам белый) */
+	--bg: #dfe9f3;
+	--nav: #1e3a5f;
+	--nav-text: #e8f1fa;
+	--nav-button-pressed: #bfe0ff;
+	--nav-button-pressed-text: #1e3a5f;
+	--nav-button-pressed-border: #e8f1fa;
+	--menu: #2f6fad;
+	--menu-text: #eaf4fd;
+	--accent: #7fc4f2;
+	--snow: #00a2ff;
 
-	--header-height: 100px;                 /* высота шапки (от неё стартуют снежинки) */
+	--header-height: 100px;
 }
-/* Переменная --snow-duration убрана: длительность падения задаётся из JS,
-   чтобы не зависеть от var() внутри @keyframes */
 
-/* Страницы форм — чуть более «стальной» вариант зимней темы */
 [page="form"] {
 	--bg: #c9d9ea;
 	--nav: #274b73;
