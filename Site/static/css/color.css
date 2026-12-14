@@ -1,19 +1,27 @@
 :root {
-	--bg: gray;
-	--nav: rgb(140, 140, 140);
-	--nav-text: rgb(195, 195, 195);
-	--nav-button-pressed: rgb(215, 215, 215);
-	--nav-button-pressed-text: rgb(120, 120, 120);
-	--nav-button-pressed-border: rgb(240, 240, 240);
-	--menu: rgb(100, 190, 100);
+	--bg: #dfe9f3;
+	--nav: #1e3a5f;
+	--nav-text: #e8f1fa;
+	--nav-button-pressed: #bfe0ff;
+	--nav-button-pressed-text: #1e3a5f;
+	--nav-button-pressed-border: #e8f1fa;
+	--menu: #2f6fad;
+	--menu-text: #eaf4fd;
+	--accent: #7fc4f2;
+	--snow: #00a2ff;
+
+	--header-height: 100px;
 }
 
 [page="form"] {
-	--bg: lightsteelblue;
-	--nav: rgb(140, 140, 255);
-	--nav-text: rgb(240, 240, 240);
-	--nav-button-pressed: rgb(215, 215, 215);
-	--nav-button-pressed-text: rgb(240, 240, 240);
-	--nav-button-pressed-border: rgb(240, 240, 240);
-	--menu: rgb(100, 190, 100);
+	--bg: #c9d9ea;
+	--nav: #274b73;
+	--nav-text: #f0f6fc;
+	--nav-button-pressed: #bfe0ff;
+	--nav-button-pressed-text: #274b73;
+	--nav-button-pressed-border: #f0f6fc;
+	--menu: #3a7ab8;
+	--menu-text: #eaf4fd;
+	--accent: #8fd0ff;
+	--snow: #00a2ff;
 }
