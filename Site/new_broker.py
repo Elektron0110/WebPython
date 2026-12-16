@@ -373,7 +373,6 @@ def exhindex(days: int):
                            name=current_app.config['name'])
 
 
-
 @app.route('/Ums/pressure/for/<days>')
 def express(days: int):
     days = int(days)
