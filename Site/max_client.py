@@ -13,9 +13,9 @@ app = Flask(__name__, 'new_broker')
 def max():
     try:
         requests.get('https://ya.ru')
-        return maxx()
+        return maxx(DEFAULT)
     except:
-        return maxxoof()
+        return maxxoof(DEFAULT)
 
 
 @app.route('/max/all')
