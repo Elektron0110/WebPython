@@ -4,6 +4,7 @@ from pymax.types.domain.message import Message
 from pymax.exceptions import ApiError
 from requests import get
 from PIL import Image
+import truststore
 import asyncio
 import logging
 import json
@@ -19,11 +20,12 @@ MAX_MESSAGES = 'max_messages.json'
 DEFAULT = open('default.helpfile').readlines()[0][:-1]
 MESSAGES: dict[str, list[dict[str, str | int]]] = json.load(
     open(MAX_MESSAGES, encoding='utf-8'))
-LIM = 100
+LIM = 1000
 POLL_INTERVAL = 60
 TIMEOUT = POLL_INTERVAL*10
 
 # logging.disable()
+truststore.inject_into_ssl()
 
 # ========== ИНИЦИАЛИЗАЦИЯ КЛИЕНТА ==========
 client = Client(
@@ -271,13 +273,48 @@ async def show_dialogs(client: Client):
 # ========== ПОКАЗ ИСТОРИИ СООБЩЕНИЙ ==========
 
 
+async def fetch_full_history(
+    client: Client,
+    chat_id: int,
+    page_size: int = 100,
+    pause: float = 0.5,
+) -> list[Message]:
+    """Скачивает всю доступную историю чата, от новых к старым."""
+    all_messages: list[Message] = []       # id -> Message, защита от дублей
+    from_time: int | None = None           # None = от текущего момента
+
+    while True:
+        batch = await client.fetch_history(
+            chat_id=chat_id,
+            from_time=from_time,
+            backward=page_size,
+        )
+        if not batch:  # сервер больше ничего не отдал — история кончилась
+            break
+
+        new = [m for m in batch if m.id not in all_messages]
+        if not new:  # пришла та же страница, что и в прошлый раз
+            break
+        for msg in new:
+            all_messages.append(msg)
+        print(f"Загружено {len(all_messages)} сообщений")
+
+        # сдвигаемся к самому старому сообщению, минус 1 мс, чтобы не пересобрать его же
+        oldest_time = min(m.time for m in new if m.time is not None)
+        from_time = oldest_time - 1
+
+        await asyncio.sleep(pause)  # бережём сервер и не рискуем лимитами
+
+    return all_messages
+
+
 async def show_chat_history(client: Client, id: str | int):
     chat_id = int(id)
 
     if not os.path.isdir(f'static/max/{chat_id}'):
         os.mkdir(f'static/max/{chat_id}')
 
-    messages = await client.fetch_history(chat_id, backward=LIM)
+    messages = await fetch_full_history(client, chat_id, page_size=LIM)
     if not messages:
         return
 
