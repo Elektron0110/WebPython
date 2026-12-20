@@ -217,11 +217,13 @@ async def interactive_menu(client: Client) -> None:
                     print(e)
                 open(TRANPORT_FILE, 'w').write('DONE')
             elif 'DONE' != TFr:
+                func = client.fetch_history
                 print(TFr)
                 if TFr not in MESSAGES:
                     print('NEW')
                     MESSAGES[TFr] = []
-                h: list[dict[str, str]] = await show_chat_history(client, TFr)
+                    func = fetch_full_history
+                h: list[dict[str, str]] = await show_chat_history(client, TFr, func=func)
                 if h:
                     for m in h:
                         MESSAGES[TFr].append(m)
@@ -296,7 +298,7 @@ async def fetch_full_history(
     pause: float = 0.5,
 ) -> list[Message]:
     """Скачивает всю доступную историю чата, от новых к старым."""
-    all_messages: list[Message] = []       # id -> Message, защита от дублей
+    all_messages: list[Message] = []       # Message, защита от дублей
     from_time: int | None = None           # None = от текущего момента
 
     while True:
@@ -321,16 +323,19 @@ async def fetch_full_history(
 
         await asyncio.sleep(pause)  # бережём сервер и не рискуем лимитами
 
-    return all_messages
+    return sorted(all_messages, key=lambda x: x.time)
 
 
-async def show_chat_history(client: Client, id: str | int):
+async def show_chat_history(client: Client, id: str | int, func=fetch_full_history):
     chat_id = int(id)
 
     if not os.path.isdir(f'static/max/{chat_id}'):
         os.mkdir(f'static/max/{chat_id}')
 
-    messages = await fetch_full_history(client, chat_id, page_size=LIM)
+    try:
+        messages = await func(chat_id, backward=LIM)
+    except:
+        messages = await func(client, chat_id, LIM)
     if not messages:
         return
 
