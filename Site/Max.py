@@ -4,11 +4,28 @@ from pymax.types.domain.message import Message
 from pymax.exceptions import ApiError
 from requests import get
 from PIL import Image
-import truststore
 import asyncio
 import logging
 import json
 import os
+
+def save (file, url):
+    while True:
+        try:
+            r = get(url, verify="..\\max_ca.pem", stream=True)
+            total = int(r.headers.get("Content-Length", 0))
+            chunk_size = 8192
+            downloaded = 0
+
+            with open(file, 'wb') as f:
+                for chunk in r.iter_content(chunk_size=chunk_size):
+                    if chunk:
+                        f.write(chunk)
+                        downloaded += chunk_size
+                        print(f'{downloaded/total*100}%', end='\r')
+            break
+        except Exception as e:
+            print(f'Ошибка SAVE: {e} | {file}')
 
 # ========== КОНФИГУРАЦИЯ ==========
 PHONE = "+79990000000"          # Ваш номер в формате +7XXXXXXXXXX
@@ -20,12 +37,11 @@ MAX_MESSAGES = 'max_messages.json'
 DEFAULT = open('default.helpfile').readlines()[0][:-1]
 MESSAGES: dict[str, list[dict[str, str | int]]] = json.load(
     open(MAX_MESSAGES, encoding='utf-8'))
-LIM = 1000
+LIM = 100
 POLL_INTERVAL = 60
 TIMEOUT = POLL_INTERVAL*10
 
 # logging.disable()
-truststore.inject_into_ssl()
 
 # ========== ИНИЦИАЛИЗАЦИЯ КЛИЕНТА ==========
 client = Client(
@@ -350,7 +366,6 @@ async def show_chat_history(client: Client, id: str | int):
                 }
                 # Получаем текст из пересланного сообщения
                 original_text = getattr(original_message, 'text', '') or ''
-
                 for attachment in original_message.attaches:
                     file = None
                     ext = None
@@ -388,19 +403,17 @@ async def show_chat_history(client: Client, id: str | int):
                     original_files.append({"file": file, "type": type})
                     try:
                         if base_url and len(file.split('/'))==2 and file.split('/')[1] not in [f for f in os.listdir(f'static/max/{chat_id}')]:
-                            open(f'static/max/{file}',
-                                'wb').write(get(base_url).content)
+                            save(f'static/max/{file}', base_url)
                             if type=='img' and 'WEBP' in open(f'static/max/{file}', encoding='ANSI').readlines()[0]:
                                 im = Image.open(f'static/max/{file}')
                                 im.save(f'static/max/{file}', 'PNG')
                         elif base_url and len(file.split('/'))==1 and file not in [f for f in os.listdir(f'static/max')]:
-                            open(f'static/max/{file}', 'wb').write(get(base_url).content)
+                            save(f'static/max/{file}', base_url)
                             if type=='img' and 'WEBP' in open(f'static/max/{file}', encoding='ANSI').readlines()[0]:
                                 im = Image.open(f'static/max/{file}')
                                 im.save(f'static/max/{file}', 'PNG')
                     except UnboundLocalError:
                         pass
-
             date = msg.time
             files: list[dict[str, str]] = []
             for attachment in msg.attaches:
@@ -436,13 +449,12 @@ async def show_chat_history(client: Client, id: str | int):
                 files.append({"file": file, "type": type})
                 try:
                     if base_url and len(file.split('/'))==2 and file.split('/')[1] not in [f for f in os.listdir(f'static/max/{chat_id}')]:
-                        open(f'static/max/{file}',
-                            'wb').write(get(base_url).content)
+                        save(f'static/max/{file}', base_url)
                         if type=='img' and 'WEBP' in open(f'static/max/{file}', encoding='ANSI').readlines()[0]:
                             im = Image.open(f'static/max/{file}')
                             im.save(f'static/max/{file}', 'PNG')
                     elif base_url and len(file.split('/'))==1 and file not in [f for f in os.listdir(f'static/max')]:
-                        open(f'static/max/{file}', 'wb').write(get(base_url).content)
+                        save(f'static/max/{file}', base_url)
                         if type=='img' and 'WEBP' in open(f'static/max/{file}', encoding='ANSI').readlines()[0]:
                             im = Image.open(f'static/max/{file}')
                             im.save(f'static/max/{file}', 'PNG')
