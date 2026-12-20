@@ -91,7 +91,6 @@
     } catch (e) {
         alert(e);
     }
-    setInterval(build, 60000);
 
     async function sendMessage() {
         const input = document.getElementById('message-input');
@@ -131,9 +130,18 @@
         }
     }
 
+    function parseTime(t) {
+        // t: "2026.11.25 12:03:20"
+        const [d, hm] = t.split(' ');
+        const [year, month, day] = d.split('.');
+        const [h, m, s] = hm.split(':');
+        return new Date(+year, month - 1, +day, +h, +m, +s);
+    }
+
     async function build() {
         const res = await fetch(`/max/data/${chatId}`);
-        const messes = await res.json();
+        const loaded = await res.json();
+        const messes = [...loaded].sort((a, b) => parseTime(a.time) - parseTime(b.time));
         //const messes = {{ms | safe}}
         const chat = document.getElementsByClassName("chat")[0];
         for (let i = 0; i < messes.length; i++) {
