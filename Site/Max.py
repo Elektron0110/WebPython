@@ -332,9 +332,9 @@ async def show_chat_history(client: Client, id: str | int, func=fetch_full_histo
     if not os.path.isdir(f'static/max/{chat_id}'):
         os.mkdir(f'static/max/{chat_id}')
 
-    try:
+    if func is not fetch_full_history:
         messages = await func(chat_id, backward=LIM)
-    except:
+    else:
         messages = await func(client, chat_id, LIM)
     if not messages:
         return
@@ -408,12 +408,12 @@ async def show_chat_history(client: Client, id: str | int, func=fetch_full_histo
                     original_files.append({"file": file, "type": type})
                     try:
                         if base_url and len(file.split('/'))==2 and file.split('/')[1] not in [f for f in os.listdir(f'static/max/{chat_id}')]:
-                            save(f'static/max/{file}', base_url)
+                            await asyncio.to_thread(save, f'static/max/{file}', base_url)
                             if type=='img' and 'WEBP' in open(f'static/max/{file}', encoding='ANSI').readlines()[0]:
                                 im = Image.open(f'static/max/{file}')
                                 im.save(f'static/max/{file}', 'PNG')
                         elif base_url and len(file.split('/'))==1 and file not in [f for f in os.listdir(f'static/max')]:
-                            save(f'static/max/{file}', base_url)
+                            await asyncio.to_thread(save, f'static/max/{file}', base_url)
                             if type=='img' and 'WEBP' in open(f'static/max/{file}', encoding='ANSI').readlines()[0]:
                                 im = Image.open(f'static/max/{file}')
                                 im.save(f'static/max/{file}', 'PNG')
@@ -454,12 +454,12 @@ async def show_chat_history(client: Client, id: str | int, func=fetch_full_histo
                 files.append({"file": file, "type": type})
                 try:
                     if base_url and len(file.split('/'))==2 and file.split('/')[1] not in [f for f in os.listdir(f'static/max/{chat_id}')]:
-                        save(f'static/max/{file}', base_url)
+                        await asyncio.to_thread(save, f'static/max/{file}', base_url)
                         if type=='img' and 'WEBP' in open(f'static/max/{file}', encoding='ANSI').readlines()[0]:
                             im = Image.open(f'static/max/{file}')
                             im.save(f'static/max/{file}', 'PNG')
                     elif base_url and len(file.split('/'))==1 and file not in [f for f in os.listdir(f'static/max')]:
-                        save(f'static/max/{file}', base_url)
+                        await asyncio.to_thread(save, f'static/max/{file}', base_url)
                         if type=='img' and 'WEBP' in open(f'static/max/{file}', encoding='ANSI').readlines()[0]:
                             im = Image.open(f'static/max/{file}')
                             im.save(f'static/max/{file}', 'PNG')
